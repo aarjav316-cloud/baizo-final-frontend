@@ -1,0 +1,812 @@
+import { useState, useEffect } from 'react'
+
+const LocationModal = ({ isOpen, onClose, accentColor = '#5f4dee' }) => {
+  const [locationSearch, setLocationSearch] = useState('')
+  const [fetchingLocation, setFetchingLocation] = useState(false)
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const [locationSuggestions, setLocationSuggestions] = useState([])
+  const [savedAddresses, setSavedAddresses] = useState([])
+  const [showAddAddressForm, setShowAddAddressForm] = useState(false)
+  const [editingAddress, setEditingAddress] = useState(null)
+  const [newAddressForm, setNewAddressForm] = useState({
+    name: '',
+    mobile: '',
+    address: '',
+    type: 'Home'
+  })
+  const [showAddressMenu, setShowAddressMenu] = useState(null)
+  const [isClosingModal, setIsClosingModal] = useState(false)
+
+  useEffect(() => {
+    // Load saved addresses from localStorage
+    const storedAddresses = localStorage.getItem('savedAddresses')
+    if (storedAddresses) {
+      setSavedAddresses(JSON.parse(storedAddresses))
+    }
+  }, [])
+
+  const handleCloseLocationModal = () => {
+    setIsClosingModal(true)
+    setTimeout(() => {
+      onClose()
+      setIsClosingModal(false)
+    }, 300)
+  }
+
+  const handleUseCurrentLocation = () => {
+    setFetchingLocation(true)
+    setTimeout(() => {
+      setFetchingLocation(false)
+      handleCloseLocationModal()
+    }, 2000)
+  }
+
+  const handleLocationSearch = (query) => {
+    setLocationSearch(query)
+    
+    if (query.trim().length > 2) {
+      const mockSuggestions = [
+        { id: 1, name: 'Aditya Nagar', area: 'Rau, Indore', fullAddress: 'Aditya Nagar, Rau, Indore, Madhya Pradesh' },
+        { id: 2, name: 'Ram Rahim Colony', area: 'Rau, Indore', fullAddress: 'Ram Rahim Colony, Rau, Indore, Madhya Pradesh' },
+        { id: 3, name: 'Vishnu Puri Colony', area: 'Rau, Indore', fullAddress: 'Vishnu Puri Colony, Rau, Indore, Madhya Pradesh' },
+        { id: 4, name: 'Vijay Nagar', area: 'Indore', fullAddress: 'Vijay Nagar, Indore, Madhya Pradesh' },
+        { id: 5, name: 'Palasia', area: 'Indore', fullAddress: 'Palasia Square, Indore, Madhya Pradesh' }
+      ]
+      
+      const filtered = mockSuggestions.filter(loc => 
+        loc.name.toLowerCase().includes(query.toLowerCase()) ||
+        loc.area.toLowerCase().includes(query.toLowerCase())
+      )
+      
+      setLocationSuggestions(filtered)
+      setShowSuggestions(true)
+    } else {
+      setLocationSuggestions([])
+      setShowSuggestions(false)
+    }
+  }
+
+  const handleSelectLocation = (location) => {
+    setLocationSearch(location.fullAddress)
+    setShowSuggestions(false)
+  }
+
+  const handleAddAddress = () => {
+    if (newAddressForm.name.trim() && newAddressForm.mobile.trim() && newAddressForm.address.trim()) {
+      if (editingAddress) {
+        const updatedAddresses = savedAddresses.map(addr => 
+          addr.id === editingAddress.id 
+            ? { ...editingAddress, ...newAddressForm }
+            : addr
+        )
+        setSavedAddresses(updatedAddresses)
+        localStorage.setItem('savedAddresses', JSON.stringify(updatedAddresses))
+        setEditingAddress(null)
+      } else {
+        const newAddr = {
+          id: Date.now(),
+          type: newAddressForm.type,
+          name: newAddressForm.name.trim(),
+          mobile: newAddressForm.mobile.trim(),
+          address: newAddressForm.address.trim()
+        }
+        const updatedAddresses = [...savedAddresses, newAddr]
+        setSavedAddresses(updatedAddresses)
+        localStorage.setItem('savedAddresses', JSON.stringify(updatedAddresses))
+      }
+      setNewAddressForm({ name: '', mobile: '', address: '', type: 'Home' })
+      setShowAddAddressForm(false)
+    }
+  }
+
+  const handleEditAddress = (address) => {
+    setEditingAddress(address)
+    setNewAddressForm({
+      name: address.name,
+      mobile: address.mobile,
+      address: address.address,
+      type: address.type
+    })
+    setShowAddAddressForm(true)
+    setShowAddressMenu(null)
+  }
+
+  const handleDeleteAddress = (id) => {
+    const updatedAddresses = savedAddresses.filter(addr => addr.id !== id)
+    setSavedAddresses(updatedAddresses)
+    localStorage.setItem('savedAddresses', JSON.stringify(updatedAddresses))
+    setShowAddressMenu(null)
+  }
+
+  const keyframes = `
+    @keyframes slideUpModal {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDownModal {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(100%);
+      }
+    }
+
+    @keyframes fadeInOverlay {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeOutOverlay {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .search-input::placeholder {
+      font-weight: 700;
+    }
+  `
+
+  const styles = {
+    modalOverlay: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: 'rgba(0, 0, 0, 0.7)',
+      zIndex: 3000,
+      animation: isClosingModal ? 'fadeOutOverlay 0.3s ease' : 'fadeInOverlay 0.3s ease',
+      overflowY: 'hidden',
+      touchAction: 'none'
+    },
+    modalContainer: {
+      position: 'fixed',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      background: 'rgba(20, 20, 22, 0.85)',
+      backdropFilter: 'blur(24px)',
+      WebkitBackdropFilter: 'blur(24px)',
+      borderTop: `1px solid ${accentColor}40`,
+      borderTopLeftRadius: '28px',
+      borderTopRightRadius: '28px',
+      zIndex: 3001,
+      maxHeight: '85vh',
+      display: 'flex',
+      flexDirection: 'column',
+      animation: isClosingModal ? 'slideDownModal 0.3s cubic-bezier(0.4, 0, 0.2, 1)' : 'slideUpModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1)',
+      boxShadow: `0 -10px 40px rgba(0, 0, 0, 0.5), 0 -1px 0 ${accentColor}20 inset`
+    },
+    modalHeader: {
+      padding: '24px 20px 16px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px'
+    },
+    modalTitle: {
+      fontSize: '20px',
+      fontWeight: '700',
+      color: '#ffffff',
+      fontFamily: "'Okra', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+    },
+    closeButton: {
+      width: '32px',
+      height: '32px',
+      background: 'transparent',
+      border: 'none',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+      cursor: 'pointer',
+      padding: 0
+    },
+    closeIcon: {
+      width: '24px',
+      height: '24px',
+      fill: 'none',
+      stroke: '#ffffff',
+      strokeWidth: '2.5',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round'
+    },
+    searchContainer: {
+      position: 'relative',
+      width: '100%'
+    },
+    searchIconWrapper: {
+      position: 'absolute',
+      left: '14px',
+      top: '50%',
+      transform: 'translateY(-50%)',
+      pointerEvents: 'none',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1
+    },
+    searchIcon: {
+      width: '18px',
+      height: '18px',
+      fill: 'none',
+      stroke: '#ffffff',
+      strokeWidth: '2',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round'
+    },
+    searchInput: {
+      width: '100%',
+      padding: '16px 16px 16px 46px',
+      fontSize: '15px',
+      fontWeight: '700',
+      border: '1px solid rgba(255, 255, 255, 0.1)',
+      borderRadius: '16px',
+      background: 'rgba(255, 255, 255, 0.05)',
+      backdropFilter: 'blur(16px)',
+      WebkitBackdropFilter: 'blur(16px)',
+      color: '#ffffff',
+      fontFamily: "'Okra', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+      outline: 'none',
+      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1) inset'
+    }
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <>
+      <style>{keyframes}</style>
+      <div 
+        style={styles.modalOverlay} 
+        onClick={handleCloseLocationModal}
+      />
+      <div style={styles.modalContainer}>
+        <div style={styles.modalHeader}>
+          <button 
+            style={styles.closeButton}
+            onClick={handleCloseLocationModal}
+          >
+            <svg style={styles.closeIcon} viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <h2 style={styles.modalTitle}>Location</h2>
+        </div>
+
+        <div style={{ padding: '20px', overflowY: 'auto', maxHeight: 'calc(85vh - 80px)' }} className="hide-scrollbar">
+          <div style={styles.searchContainer}>
+            <div style={styles.searchIconWrapper}>
+              <svg style={styles.searchIcon} viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              style={styles.searchInput}
+              className="search-input"
+              placeholder="search service location"
+              value={locationSearch}
+              onChange={(e) => handleLocationSearch(e.target.value)}
+              
+            />
+          </div>
+
+          {showSuggestions && locationSuggestions.length > 0 && (
+            <div style={{
+              background: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+              borderRadius: '10px',
+              marginTop: '12px',
+              marginBottom: '16px',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              maxHeight: '200px',
+              overflowY: 'auto'
+            }}>
+              {locationSuggestions.map((location) => (
+                <div
+                  key={location.id}
+                  onClick={() => handleSelectLocation(location)}
+                  style={{
+                    padding: '12px 16px',
+                    cursor: 'pointer',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'transparent'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                    <svg 
+                      style={{
+                        width: '18px',
+                        height: '18px',
+                        fill: 'none',
+                        stroke: '#ffffff',
+                        strokeWidth: '2',
+                        strokeLinecap: 'round',
+                        strokeLinejoin: 'round',
+                        flexShrink: 0,
+                        marginTop: '2px'
+                      }}
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <div style={{ flex: 1 }}>
+                      <div style={{
+                        fontSize: '14px',
+                        fontWeight: '600',
+                        color: '#ffffff',
+                        fontFamily: "'Okra', sans-serif",
+                        marginBottom: '2px'
+                      }}>
+                        {location.name}
+                      </div>
+                      <div style={{
+                        fontSize: '12px',
+                        color: '#999999',
+                        fontFamily: "'Okra', sans-serif"
+                      }}>
+                        {location.area}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div
+            style={{
+              width: '100%',
+              padding: '24px 20px',
+              marginTop: '24px',
+              background: `linear-gradient(135deg, ${accentColor}40 0%, rgba(20, 20, 22, 0) 100%)`,
+              border: `1px solid ${accentColor}40`,
+              borderRadius: '16px',
+              cursor: fetchingLocation ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: '12px',
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              position: 'relative',
+              overflow: 'hidden'
+            }}
+            onClick={handleUseCurrentLocation}
+            onMouseEnter={(e) => {
+              if (!fetchingLocation) {
+                e.currentTarget.style.border = `1px solid ${accentColor}80`
+                e.currentTarget.style.background = `linear-gradient(135deg, ${accentColor}60 0%, rgba(20, 20, 22, 0) 100%)`
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!fetchingLocation) {
+                e.currentTarget.style.border = `1px solid ${accentColor}40`
+                e.currentTarget.style.background = `linear-gradient(135deg, ${accentColor}40 0%, rgba(20, 20, 22, 0) 100%)`
+              }
+            }}
+            disabled={fetchingLocation}
+          >
+            {/* Grid Overlay */}
+            <div style={{
+              position: 'absolute',
+              top: 0, left: 0, right: 0, bottom: 0,
+              backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px)',
+              backgroundSize: '12px 12px',
+              maskImage: 'linear-gradient(135deg, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 80%)',
+              WebkitMaskImage: 'linear-gradient(135deg, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 80%)',
+              pointerEvents: 'none',
+              zIndex: 0
+            }} />
+            
+            {fetchingLocation ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', position: 'relative', zIndex: 1 }}>
+                <div style={{
+                  width: '24px',
+                  height: '24px',
+                  border: `3px solid ${accentColor}`,
+                  borderTopColor: 'transparent',
+                  borderRadius: '50%',
+                  animation: 'spin 0.8s linear infinite'
+                }} />
+                <div style={{
+                  color: '#ffffff',
+                  fontSize: '16px',
+                  fontWeight: '700',
+                  fontFamily: "'Okra', sans-serif"
+                }}>Fetching coordinates...</div>
+              </div>
+            ) : (
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '12px' }}>
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{
+                    color: '#ffffff',
+                    fontSize: '16px',
+                    fontWeight: '700',
+                    fontFamily: "'Okra', sans-serif"
+                  }}>Use current location</div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </div>
+                <div style={{
+                  color: 'rgba(255, 255, 255, 0.6)',
+                  fontSize: '13px',
+                  fontFamily: "'Okra', sans-serif",
+                  marginTop: '4px'
+                }}>for more relevant suggestions near you</div>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: '32px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#ffffff', fontFamily: "'Okra', sans-serif", marginBottom: '16px' }}>
+              Saved locations
+            </h3>
+            
+            <div
+              onClick={() => setShowAddAddressForm(!showAddAddressForm)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px',
+                padding: '16px',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '16px',
+                cursor: 'pointer',
+                marginBottom: '16px',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'
+              }}
+            >
+              <div style={{
+                width: '40px',
+                height: '40px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                borderRadius: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={accentColor} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </div>
+              <div style={{ flex: 1, fontSize: '15px', fontWeight: '600', color: accentColor, fontFamily: "'Okra', sans-serif" }}>
+                Add new address
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          {showAddAddressForm && (
+            <div style={{
+              padding: '20px',
+              background: 'rgba(255, 255, 255, 0.02)',
+              borderRadius: '16px',
+              marginBottom: '16px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2) inset'
+            }}>
+              <input
+                type="text"
+                placeholder="Name"
+                value={newAddressForm.name}
+                onChange={(e) => setNewAddressForm({...newAddressForm, name: e.target.value})}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  marginBottom: '12px',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontFamily: "'Okra', sans-serif",
+                  outline: 'none',
+                  transition: 'all 0.3s ease'
+                }}
+                onFocus={(e) => e.target.style.border = `1px solid ${accentColor}`}
+                onBlur={(e) => e.target.style.border = '1px solid rgba(255, 255, 255, 0.1)'}
+              />
+              <input
+                type="text"
+                placeholder="Mobile"
+                value={newAddressForm.mobile}
+                onChange={(e) => setNewAddressForm({...newAddressForm, mobile: e.target.value})}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  marginBottom: '12px',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontFamily: "'Okra', sans-serif",
+                  outline: 'none',
+                  transition: 'all 0.3s ease'
+                }}
+                onFocus={(e) => e.target.style.border = `1px solid ${accentColor}`}
+                onBlur={(e) => e.target.style.border = '1px solid rgba(255, 255, 255, 0.1)'}
+              />
+              <textarea
+                placeholder="Address"
+                value={newAddressForm.address}
+                onChange={(e) => setNewAddressForm({...newAddressForm, address: e.target.value})}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  marginBottom: '12px',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontFamily: "'Okra', sans-serif",
+                  outline: 'none',
+                  minHeight: '80px',
+                  resize: 'vertical',
+                  transition: 'all 0.3s ease'
+                }}
+                onFocus={(e) => e.target.style.border = `1px solid ${accentColor}`}
+                onBlur={(e) => e.target.style.border = '1px solid rgba(255, 255, 255, 0.1)'}
+              />
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
+                {['Home', 'Work', 'Other'].map(type => (
+                  <button
+                    key={type}
+                    onClick={() => setNewAddressForm({...newAddressForm, type})}
+                    style={{
+                      padding: '10px 18px',
+                      background: newAddressForm.type === type ? `linear-gradient(135deg, ${accentColor}, ${accentColor}dd)` : 'rgba(255, 255, 255, 0.05)',
+                      border: newAddressForm.type === type ? `1px solid ${accentColor}` : '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '10px',
+                      color: '#ffffff',
+                      fontSize: '13px',
+                      fontWeight: '600',
+                      fontFamily: "'Okra', sans-serif",
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      boxShadow: newAddressForm.type === type ? `0 4px 12px ${accentColor}40` : 'none'
+                    }}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={handleAddAddress}
+                style={{
+                  width: '100%',
+                  padding: '14px',
+                  background: `linear-gradient(135deg, ${accentColor}, ${accentColor}dd)`,
+                  border: `1px solid ${accentColor}80`,
+                  borderRadius: '12px',
+                  color: '#ffffff',
+                  fontSize: '15px',
+                  fontWeight: '700',
+                  fontFamily: "'Okra', sans-serif",
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  boxShadow: `0 4px 12px ${accentColor}40`
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)'
+                  e.currentTarget.style.boxShadow = `0 8px 16px ${accentColor}60`
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)'
+                  e.currentTarget.style.boxShadow = `0 4px 12px ${accentColor}40`
+                }}
+              >
+                {editingAddress ? 'Update Address' : 'Save Address'}
+              </button>
+            </div>
+          )}
+
+          {savedAddresses.map((address) => (
+            <div
+              key={address.id}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '16px',
+                padding: '16px',
+                background: 'rgba(255, 255, 255, 0.02)',
+                borderRadius: '16px',
+                marginBottom: '12px',
+                border: '1px solid rgba(255, 255, 255, 0.04)',
+                position: 'relative',
+                transition: 'all 0.3s ease',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)'
+                e.currentTarget.style.border = '1px solid rgba(255, 255, 255, 0.1)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)'
+                e.currentTarget.style.border = '1px solid rgba(255, 255, 255, 0.04)'
+              }}
+            >
+              <div style={{
+                width: '40px',
+                height: '40px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                borderRadius: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}>
+                {address.type === 'Home' ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                ) : address.type === 'Work' ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                )}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '15px', fontWeight: '700', color: '#ffffff', fontFamily: "'Okra', sans-serif", marginBottom: '4px' }}>
+                  {address.type}
+                </div>
+                <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontFamily: "'Okra', sans-serif", marginBottom: '4px', lineHeight: '1.4' }}>
+                  {address.name}, {address.address}
+                </div>
+                <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', fontFamily: "'Okra', sans-serif" }}>
+                  Phone number: {address.mobile}
+                </div>
+              </div>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setShowAddressMenu(showAddressMenu === address.id ? null : address.id)
+                }}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontSize: '20px',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  opacity: 0.5,
+                  transition: 'opacity 0.2s',
+                  lineHeight: 1
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.opacity = 1}
+                onMouseLeave={(e) => e.currentTarget.style.opacity = 0.5}
+              >
+                ⋮
+              </button>
+              {showAddressMenu === address.id && (
+                <div style={{
+                  position: 'absolute',
+                  right: '16px',
+                  top: '50px',
+                  background: 'rgba(25, 25, 28, 0.95)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  overflow: 'hidden',
+                  zIndex: 10,
+                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
+                }}>
+                  <button
+                    onClick={() => handleEditAddress(address)}
+                    style={{
+                      width: '100%',
+                      padding: '12px 24px',
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                      fontFamily: "'Okra', sans-serif",
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                      e.currentTarget.style.paddingLeft = '28px'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'transparent'
+                      e.currentTarget.style.paddingLeft = '24px'
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteAddress(address.id)}
+                    style={{
+                      width: '100%',
+                      padding: '12px 24px',
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#ff4b4b',
+                      fontSize: '14px',
+                      fontFamily: "'Okra', sans-serif",
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 75, 75, 0.1)'
+                      e.currentTarget.style.paddingLeft = '28px'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'transparent'
+                      e.currentTarget.style.paddingLeft = '24px'
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default LocationModal

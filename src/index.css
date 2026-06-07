@@ -1,0 +1,358 @@
+:root {
+  --primary-green: #00b207;
+  --primary-green-dark: #009606;
+  --primary-green-light: rgba(0, 178, 7, 0.1);
+  --text-primary: #000000;
+  --text-secondary: #666666;
+  --text-tertiary: #8e8e93;
+  --border-light: #e2e2e2;
+  --background-gray: #f8f8f8;
+  --white: #ffffff;
+  --shimmer-start: #f0f0f0;
+  --shimmer-middle: #e0e0e0;
+  --shimmer-end: #f0f0f0;
+  
+  --font-family: 'Okra', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 24px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+@font-face {
+  font-family: 'Okra';
+  src: url('/fonts/Okra-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Okra';
+  src: url('/fonts/Okra-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Okra';
+  src: url('/fonts/Okra-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Okra';
+  src: url('/fonts/Okra-Thin.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'SaintRegus';
+  src: url('/fonts/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SaintRegus';
+  src: url('/fonts/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldCondensed.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-stretch: condensed;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SaintRegus';
+  src: url('/fonts/sonar-hubermann-saintregus/Sonar Hubermann - SaintRegus-SemiBoldExpanded.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-stretch: expanded;
+  font-display: swap;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+}
+
+button, a, input, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+/* Hide scrollbar globally */
+html, body, * {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ═══ Dashboard keyframes ═══ */
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes slideDownFromSticky {
+  from { transform: translateY(-100px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes contentFadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes buttonGlow {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 0 20px rgba(255,255,255,0.4), inset 0 0 15px rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3), 0 0 35px rgba(255,255,255,0.7), inset 0 0 25px rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.7);
+  }
+}
+@keyframes heartBeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.3); }
+  50% { transform: scale(1.1); }
+  75% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ═══ Services keyframes ═══ */
+@keyframes slideUpModal {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes slideDownModal {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeOutOverlay {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.6; filter: blur(20px); }
+  50% { opacity: 0.9; filter: blur(25px); }
+}
+
+/* ═══ LocationModal keyframes ═══ */
+@keyframes locSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes locSlideDown {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes locFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes locFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes locSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes locFormSlideIn {
+  from { opacity: 0; transform: translateY(-12px); max-height: 0; }
+  to { opacity: 1; transform: translateY(0); max-height: 600px; }
+}
+@keyframes locFormSlideOut {
+  from { opacity: 1; transform: translateY(0); max-height: 600px; }
+  to { opacity: 0; transform: translateY(-12px); max-height: 0; }
+}
+@keyframes locSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes locSheetDown {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes locPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* ═══ Utility classes from components ═══ */
+.heart-click {
+  animation: heartBeat 0.4s ease-in-out;
+}
+.spotlight-scroll::-webkit-scrollbar {
+  display: none;
+}
+.modal-content::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 768px) {
+  .spotlight-scroll {
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 calc(50vw - 160px);
+  }
+  .spotlight-card {
+    scroll-snap-align: center;
+  }
+}
+
+/* Services utility classes */
+.image-dots {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.image-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+}
+.image-dot.active {
+  background: #ffffff;
+  width: 20px;
+  border-radius: 3px;
+}
+
+/* LocationModal utility classes */
+.loc-hide-scroll::-webkit-scrollbar { display: none; }
+.loc-hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+.loc-input-field { -webkit-appearance: none; -moz-appearance: none; appearance: none; box-sizing: border-box; font-size: 16px !important; }
+.loc-input-field::placeholder { color: rgba(255,255,255,0.3); font-weight: 500; }
+.loc-touch:active { transform: scale(0.985); }
+.loc-search-field::placeholder { color: rgba(255,255,255,0.35); font-weight: 600; }
+
+/* ═══ Performance: CSS containment ═══ */
+.section-contain {
+  contain: content;
+}
+
+/* ═══ SearchOverlay Animations ═══ */
+@keyframes overlayBgFadeIn {
+  from { background: rgba(20, 20, 20, 0); }
+  to { background: rgba(20, 20, 20, 0.98); }
+}
+@keyframes searchBarSlideUp {
+  from { 
+    transform: translateY(var(--start-y, 60px)) scale(0.9);
+    opacity: 0;
+    border-radius: 20px;
+  }
+  to { 
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    border-radius: 0;
+  }
+}
+@keyframes searchContentFadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes overlayBgFadeOut {
+  from { background: rgba(20, 20, 20, 0.98); }
+  to { background: rgba(20, 20, 20, 0); }
+}
+@keyframes searchBarSlideDown {
+  from { 
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    border-radius: 0;
+  }
+  to { 
+    transform: translateY(var(--start-y, 60px)) scale(0.9);
+    opacity: 0;
+    border-radius: 20px;
+  }
+}
