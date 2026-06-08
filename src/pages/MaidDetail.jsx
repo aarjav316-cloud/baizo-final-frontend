@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { saveItemAPI, removeSavedItemAPI } from '../services/api'
 import ReviewSection from '../components/ReviewSection'
 
-const MaidDetail = ({ item, onBack }) => {
+const MaidDetail = ({ item, onBack, onChatNow }) => {
   const [activeTab, setActiveTab] = useState('About')
   const [isSaved, setIsSaved] = useState(() => {
     try {
@@ -82,11 +82,25 @@ const MaidDetail = ({ item, onBack }) => {
     { name: 'Elder Care', icon: '👴', price: '₹6,000/month' }
   ]
 
-  const availability = [
-    { day: 'Monday - Friday', time: '8:00 AM - 6:00 PM', status: 'Available' },
-    { day: 'Saturday', time: '8:00 AM - 2:00 PM', status: 'Available' },
-    { day: 'Sunday', time: 'Off', status: 'Not Available' }
-  ]
+  const formatShift = (avail) => {
+    if (!avail) return 'Available';
+    const mapping = {
+      'both': 'Full Day',
+      'morning': 'Morning Shift',
+      'evening': 'Evening Shift'
+    };
+    return mapping[avail.toLowerCase()] || avail.charAt(0).toUpperCase() + avail.slice(1);
+  };
+
+  const availability = item.workingHours ? [
+    { 
+      day: 'Working Schedule', 
+      time: item.workingHours, 
+      status: formatShift(item.availability)
+    }
+  ] : [
+    { day: 'Monday - Saturday', time: 'Time not specified', status: 'Available' }
+  ];
 
   const reviews = [
     { name: 'Meera Kapoor', date: '1 week ago', rating: '5.0', text: 'Very professional and punctual. Excellent cooking skills and keeps the house spotless.' },
@@ -431,12 +445,12 @@ const MaidDetail = ({ item, onBack }) => {
 
           <div style={styles.statsContainer}>
             <div style={styles.statItem}>
-              <div style={styles.statValue}>{item.cookingType || 'Veg'}</div>
+              <div style={styles.statValue}>{(item.cookingType || 'veg').toUpperCase()}</div>
               <div style={styles.statLabel}>Type</div>
             </div>
             <div style={styles.statItem}>
               <div style={styles.statValue}>{item.price}</div>
-              <div style={styles.statLabel}>Monthly</div>
+              <div style={styles.statLabel}>{(item.priceBasis || 'Monthly').toUpperCase()}</div>
             </div>
             <div style={styles.statItem}>
               <div style={styles.statValue}>{item.location}</div>
@@ -744,7 +758,7 @@ const MaidDetail = ({ item, onBack }) => {
 
       {/* Bottom Buttons */}
       <div style={styles.bottomButtons}>
-        <button style={{...styles.bottomButton, ...styles.chatButton}}>
+        <button style={{...styles.bottomButton, ...styles.chatButton}} onClick={onChatNow}>
           Chat Now
         </button>
         <button style={{...styles.bottomButton, ...styles.hireButton}}>

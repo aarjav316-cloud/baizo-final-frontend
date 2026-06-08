@@ -11,6 +11,7 @@ import LocationModal from '../components/LocationModal'
 import SearchOverlay from '../components/SearchOverlay'
 import { HostelCard, MaidCard, ChefCard, TiffinCard, FlatCard } from '../components/ServiceCards'
 import { fetchDashboardListings, fetchSavedItemsAPI, saveItemAPI, removeSavedItemAPI } from '../services/api'
+import ChatPage from './ChatPage'
 
 const SearchPlaceholderCarousel = React.memo(({ placeholders, styles }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -114,6 +115,11 @@ const Dashboard = ({ onLogout, isGuest = false, onGuestProfileClick }) => {
     const saved = localStorage.getItem('selectedItem')
     return saved ? JSON.parse(saved) : null
   })
+  
+  // Chat integration state
+  const [showChat, setShowChat] = useState(false)
+  const [chatProvider, setChatProvider] = useState(null)
+  const [chatProviderType, setChatProviderType] = useState(null)
 
   // Save navigation state to localStorage whenever it changes
   useEffect(() => {
@@ -405,6 +411,18 @@ const Dashboard = ({ onLogout, isGuest = false, onGuestProfileClick }) => {
       localStorage.setItem('showSaved', 'false')
     }} />
   }
+  if (showChat) {
+    return <ChatPage 
+      onBack={() => {
+        setShowChat(false)
+        setChatProvider(null)
+        setChatProviderType(null)
+      }}
+      provider={chatProvider}
+      providerType={chatProviderType}
+    />
+  }
+
   if (selectedItem) {
     const handleCloseDetail = () => {
       setSelectedItem(null)
@@ -414,24 +432,30 @@ const Dashboard = ({ onLogout, isGuest = false, onGuestProfileClick }) => {
       setImageRect(null)
     }
 
+    const handleOpenChat = (provider, type) => {
+      setChatProvider(provider)
+      setChatProviderType(type)
+      setShowChat(true)
+    }
+
     if (selectedCategory === 'hostels') {
-      return <HostelDetail item={selectedItem} onBack={handleCloseDetail} />
+      return <HostelDetail item={selectedItem} onBack={handleCloseDetail} onChatNow={() => handleOpenChat(selectedItem, 'hostel')} />
     }
     if (selectedCategory === 'tiffin') {
-      return <TiffinDetail item={selectedItem} onBack={handleCloseDetail} />
+      return <TiffinDetail item={selectedItem} onBack={handleCloseDetail} onChatNow={() => handleOpenChat(selectedItem, 'tiffin')} />
     }
     if (selectedCategory === 'maids') {
-      return <MaidDetail item={selectedItem} onBack={handleCloseDetail} />
+      return <MaidDetail item={selectedItem} onBack={handleCloseDetail} onChatNow={() => handleOpenChat(selectedItem, 'maid')} />
     }
     if (selectedCategory === 'chefs') {
-      return <ChefDetail item={selectedItem} onBack={handleCloseDetail} />
+      return <ChefDetail item={selectedItem} onBack={handleCloseDetail} onChatNow={() => handleOpenChat(selectedItem, 'chef')} />
     }
     if (selectedCategory === 'flats') {
-      return <FlatDetail item={selectedItem} onBack={handleCloseDetail} />
+      return <FlatDetail item={selectedItem} onBack={handleCloseDetail} onChatNow={() => handleOpenChat(selectedItem, 'flat')} />
     }
     
     // Fallback if category doesn't match perfectly, though it shouldn't happen.
-    return <HostelDetail item={selectedItem} onBack={handleCloseDetail} />
+    return <HostelDetail item={selectedItem} onBack={handleCloseDetail} onChatNow={() => handleOpenChat(selectedItem, 'hostel')} />
   }
   // Keyframes moved to index.css for performance
   const styles = {
@@ -1809,6 +1833,22 @@ const Dashboard = ({ onLogout, isGuest = false, onGuestProfileClick }) => {
             >
               <svg style={styles.icon} viewBox="0 0 24 24">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+              </svg>
+            </button>
+            <button
+              style={styles.iconButton}
+              onClick={() => setShowChat(true)}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'
+                e.currentTarget.style.transform = 'scale(1.05)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                e.currentTarget.style.transform = 'scale(1)'
+              }}
+            >
+              <svg style={styles.icon} viewBox="0 0 24 24">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
               </svg>
             </button>
             <button

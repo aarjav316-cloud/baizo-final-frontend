@@ -22,6 +22,8 @@ const JoinAsMaid = ({ onBack, onSave }) => {
   const [location, setLocation] = useState('')
   const [availability, setAvailability] = useState('')
   const [workingHours, setWorkingHours] = useState('')
+  const [cookingType, setCookingType] = useState('')
+  const [priceBasis, setPriceBasis] = useState('')
   const [reference, setReference] = useState('')
   const [description, setDescription] = useState('')
   const [tasks, setTasks] = useState('')
@@ -32,6 +34,8 @@ const JoinAsMaid = ({ onBack, onSave }) => {
   const [showGenderDropdown, setShowGenderDropdown] = useState(false)
   const [showAvailabilityDropdown, setShowAvailabilityDropdown] = useState(false)
   const [showHoursDropdown, setShowHoursDropdown] = useState(false)
+  const [showCookingTypeDropdown, setShowCookingTypeDropdown] = useState(false)
+  const [showPriceBasisDropdown, setShowPriceBasisDropdown] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
 
@@ -39,6 +43,8 @@ const JoinAsMaid = ({ onBack, onSave }) => {
   const genderOptions = ['Female', 'Male', 'Other']
   const availabilityOptions = ['Full-time', 'Part-time']
   const hoursOptions = ['Morning', 'Evening', 'Both (Full Day)']
+  const cookingTypeOptions = ['Veg', 'Non-Veg', 'Both']
+  const priceBasisOptions = ['1 Person (1 time/day)', '1 Person (2 times/day)']
   const allSkills = ['Cooking', 'Cleaning', 'Laundry', 'Baby Care', 'Utensils', 'Elder Care']
   const allLanguages = ['Hindi', 'English', 'Marathi', 'Gujarati', 'Bengali', 'Tamil']
 
@@ -119,6 +125,8 @@ const JoinAsMaid = ({ onBack, onSave }) => {
           setLocation(m.location || '')
           setAvailability(m.availability === 'morning' ? 'Part-time' : 'Full-time')
           setWorkingHours(m.workingHours || '')
+          setCookingType(m.cookingType || '')
+          setPriceBasis(m.priceBasis || '')
           setReference(m.reference || '')
           setDescription(m.description || '')
           setTasks(m.tasks || '')
@@ -143,6 +151,8 @@ const JoinAsMaid = ({ onBack, onSave }) => {
     { label: 'Aadhaar/ID number', valid: Boolean(idProof.trim()) },
     { label: 'Experience', valid: Boolean(experience.trim()) },
     { label: 'Expected salary', valid: Boolean(salary) },
+    { label: 'Pricing Basis', valid: Boolean(priceBasis) },
+    { label: 'Cooking Type', valid: Boolean(cookingType) },
     { label: 'Availability', valid: Boolean(availability) },
     { label: 'Preferred hours', valid: Boolean(workingHours) },
     { label: 'Preferred location', valid: Boolean(location.trim()) },
@@ -154,7 +164,7 @@ const JoinAsMaid = ({ onBack, onSave }) => {
   ]
   const isFormValid = validationChecks.every((check) => check.valid)
 
-  const handleSubmit = async () => {
+    const handleSubmit = async () => {
     if (!isFormValid) {
       alert(`Please complete all required fields:\n- ${collectMissingFields(validationChecks).join('\n- ')}`)
       return
@@ -162,7 +172,7 @@ const JoinAsMaid = ({ onBack, onSave }) => {
 
     if (!isSubmitting) {
       setIsSubmitting(true)
-      
+
       try {
         const token = localStorage.getItem('token')
         const headers = { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
@@ -174,8 +184,8 @@ const JoinAsMaid = ({ onBack, onSave }) => {
           availability: (availability || 'both').toLowerCase() === 'full-time' ? 'both' : (availability || 'both').toLowerCase() === 'part-time' ? 'morning' : 'both',
           experience: parseInt(experience) || 1,
           phone: (contact || '').replace(/\D/g, '').slice(-10) || '9999999999',
-          cookingType: selectedSkills && selectedSkills.includes('Non-Veg Cooking') ? 'non-veg' : 'veg',
-          // All extra fields
+          priceBasis: priceBasis || '1 Person (1 time/day)',
+          cookingType: (cookingType || 'veg').toLowerCase(),
           image: image || '',
           gender: gender || '',
           age: age || '',
@@ -278,8 +288,41 @@ const JoinAsMaid = ({ onBack, onSave }) => {
               <input type="text" style={styles.input} value={experience} onChange={(e) => setExperience(e.target.value)} placeholder="e.g. 8 years" maxLength={25} required />
             </div>
             <div style={{...styles.formGroup, flex: 1}}>
+              <label style={styles.label}>Cooking Type</label>
+              <div style={styles.selectContainer}>
+                <button type="button" style={styles.selectButton} onClick={() => setShowCookingTypeDropdown(!showCookingTypeDropdown)}>
+                  <span style={cookingType ? {} : styles.selectPlaceholder}>{cookingType || 'Select'}</span>
+                </button>
+                {showCookingTypeDropdown && (
+                  <div style={styles.dropdown}>
+                    {cookingTypeOptions.map(option => (
+                      <div key={option} style={styles.dropdownOption} onClick={() => { setCookingType(option); setShowCookingTypeDropdown(false) }}>{option}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <div style={{...styles.formGroup, flex: 1}}>
               <label style={styles.label}>Expected Salary</label>
               <input type="tel" inputMode="numeric" pattern="[0-9]*" style={styles.input} value={salary} onChange={(e) => setSalary(onlyDigits(e.target.value, 8))} placeholder="e.g. 5000" maxLength={8} required />
+            </div>
+            <div style={{...styles.formGroup, flex: 1}}>
+              <label style={styles.label}>Pricing Basis</label>
+              <div style={styles.selectContainer}>
+                <button type="button" style={styles.selectButton} onClick={() => setShowPriceBasisDropdown(!showPriceBasisDropdown)}>
+                  <span style={priceBasis ? {} : styles.selectPlaceholder}>{priceBasis || 'Select'}</span>
+                </button>
+                {showPriceBasisDropdown && (
+                  <div style={styles.dropdown}>
+                    {priceBasisOptions.map(option => (
+                      <div key={option} style={styles.dropdownOption} onClick={() => { setPriceBasis(option); setShowPriceBasisDropdown(false) }}>{option}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
